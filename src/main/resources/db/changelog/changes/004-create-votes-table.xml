@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="004-create-votes-table" author="voting-system">
+        <createTable tableName="votes">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="voter_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="election_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="election_option_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="voted_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addForeignKeyConstraint
+                baseTableName="votes"
+                baseColumnNames="voter_id"
+                constraintName="fk_votes_voter"
+                referencedTableName="voters"
+                referencedColumnNames="id"
+                onDelete="CASCADE"/>
+
+        <addForeignKeyConstraint
+                baseTableName="votes"
+                baseColumnNames="election_id"
+                constraintName="fk_votes_election"
+                referencedTableName="elections"
+                referencedColumnNames="id"
+                onDelete="CASCADE"/>
+
+        <addForeignKeyConstraint
+                baseTableName="votes"
+                baseColumnNames="election_option_id"
+                constraintName="fk_votes_election_option"
+                referencedTableName="election_options"
+                referencedColumnNames="id"
+                onDelete="CASCADE"/>
+
+        <addUniqueConstraint
+                tableName="votes"
+                columnNames="voter_id, election_id"
+                constraintName="uk_votes_voter_election"/>
+
+        <createIndex tableName="votes" indexName="idx_votes_election">
+            <column name="election_id"/>
+        </createIndex>
+
+        <createIndex tableName="votes" indexName="idx_votes_voter">
+            <column name="voter_id"/>
+        </createIndex>
+
+        <createIndex tableName="votes" indexName="idx_votes_option">
+            <column name="election_option_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

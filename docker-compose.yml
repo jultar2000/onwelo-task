@@ -1,0 +1,50 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: voting-postgres
+    environment:
+      POSTGRES_DB: voting_db
+      POSTGRES_USER: voting_user
+      POSTGRES_PASSWORD: voting_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - voting-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U voting_user -d voting_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  voting-app:
+    image: maven:3.9-eclipse-temurin-21-alpine
+    container_name: voting-app
+    working_dir: /app
+    volumes:
+      - .:/app
+      - maven-cache:/root/.m2
+    command: mvn spring-boot:run -Dspring-boot.run.profiles=docker
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/voting_db
+      SPRING_DATASOURCE_USERNAME: voting_user
+      SPRING_DATASOURCE_PASSWORD: voting_pass
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - voting-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  maven-cache:
+
+networks:
+  voting-network:
+    driver: bridge

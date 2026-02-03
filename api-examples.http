@@ -1,0 +1,323 @@
+a# Przykładowe requesty API - System Głosowania
+
+## 1. Zarządzanie Wyborcami
+
+### Dodaj wyborcę #1
+POST http://localhost:8080/api/voters
+Content-Type: application/json
+
+{
+  "pesel": "92010112345",
+  "firstName": "Jan",
+  "lastName": "Kowalski",
+  "email": "jan.kowalski@example.com"
+}
+
+###
+
+### Dodaj wyborcę #2
+POST http://localhost:8080/api/voters
+Content-Type: application/json
+
+{
+  "pesel": "85050567890",
+  "firstName": "Anna",
+  "lastName": "Nowak",
+  "email": "anna.nowak@example.com"
+}
+
+###
+
+### Dodaj wyborcę #3
+POST http://localhost:8080/api/voters
+Content-Type: application/json
+
+{
+  "pesel": "78111234567",
+  "firstName": "Piotr",
+  "lastName": "Wiśniewski",
+  "email": "piotr.wisniewski@example.com"
+}
+
+###
+
+### Pobierz wszystkich wyborców
+GET http://localhost:8080/api/voters
+
+###
+
+### Pobierz wyborcę po ID
+GET http://localhost:8080/api/voters/1
+
+###
+
+### Pobierz wyborcę po PESEL
+GET http://localhost:8080/api/voters/pesel/92010112345
+
+###
+
+### Zablokuj wyborcę
+PUT http://localhost:8080/api/voters/2/block
+
+###
+
+### Odblokuj wyborcę
+PUT http://localhost:8080/api/voters/2/unblock
+
+###
+
+## 2. Zarządzanie Wyborami
+
+### Utwórz wybory #1 - Wybory na Wójta
+POST http://localhost:8080/api/elections
+Content-Type: application/json
+
+{
+  "name": "Wybory na Wójta 2025",
+  "description": "Wybory na wójta gminy Przykładowo",
+  "startDate": "2026-01-15T08:00:00",
+  "endDate": "2026-12-31T20:00:00",
+  "options": [
+    {
+      "name": "Jan Kowalski",
+      "description": "Kandydat niezależny, 20 lat doświadczenia w samorządzie"
+    },
+    {
+      "name": "Anna Nowak",
+      "description": "Kandydatka Partii Zielonych, ekspert od ekologii"
+    },
+    {
+      "name": "Piotr Zieliński",
+      "description": "Kandydat Partii Rozwoju, przedsiębiorca"
+    }
+  ]
+}
+
+###
+
+### Utwórz wybory #2 - Referendum lokalne
+POST http://localhost:8080/api/elections
+Content-Type: application/json
+
+{
+  "name": "Referendum - Budowa basenu",
+  "description": "Czy jesteś za budową basenu miejskiego?",
+  "startDate": "2026-02-01T00:00:00",
+  "endDate": "2026-12-31T23:59:59",
+  "options": [
+    {
+      "name": "TAK",
+      "description": "Jestem za budową basenu"
+    },
+    {
+      "name": "NIE",
+      "description": "Jestem przeciw budowie basenu"
+    }
+  ]
+}
+
+###
+
+### Pobierz wszystkie wybory
+GET http://localhost:8080/api/elections
+
+###
+
+### Pobierz wybory po ID
+GET http://localhost:8080/api/elections/1
+
+###
+
+### Pobierz aktywne wybory
+GET http://localhost:8080/api/elections/active
+
+###
+
+### Pobierz bieżące wybory (trwające teraz)
+GET http://localhost:8080/api/elections/current
+
+###
+
+### Dodaj opcję wyborczą do istniejących wyborów
+POST http://localhost:8080/api/elections/1/options
+Content-Type: application/json
+
+{
+  "name": "Maria Kowalczyk",
+  "description": "Kandydatka niezależna"
+}
+
+###
+
+### Pobierz opcje wyborcze dla wyborów
+GET http://localhost:8080/api/elections/1/options
+
+###
+
+### Aktualizuj wybory
+PUT http://localhost:8080/api/elections/1
+Content-Type: application/json
+
+{
+  "name": "Wybory na Wójta 2025 - AKTUALIZACJA",
+  "description": "Zaktualizowany opis wyborów",
+  "startDate": "2026-01-15T08:00:00",
+  "endDate": "2026-12-31T20:00:00"
+}
+
+###
+
+### Dezaktywuj wybory
+PUT http://localhost:8080/api/elections/1/deactivate
+
+###
+
+### Aktywuj wybory
+PUT http://localhost:8080/api/elections/1/activate
+
+###
+
+## 3. Głosowanie
+
+### Oddaj głos - Wyborca #1 w Wyborach #1
+POST http://localhost:8080/api/votes/elections/1
+Content-Type: application/json
+
+{
+  "voterId": 1,
+  "electionOptionId": 1
+}
+
+###
+
+### Oddaj głos - Wyborca #2 w Wyborach #1
+POST http://localhost:8080/api/votes/elections/1
+Content-Type: application/json
+
+{
+  "voterId": 2,
+  "electionOptionId": 2
+}
+
+###
+
+### Oddaj głos - Wyborca #3 w Wyborach #1
+POST http://localhost:8080/api/votes/elections/1
+Content-Type: application/json
+
+{
+  "voterId": 3,
+  "electionOptionId": 1
+}
+
+###
+
+### Oddaj głos - Wyborca #1 w Wyborach #2 (Referendum)
+POST http://localhost:8080/api/votes/elections/2
+Content-Type: application/json
+
+{
+  "voterId": 1,
+  "electionOptionId": 4
+}
+
+###
+
+### Pobierz wszystkie głosy dla wyborów
+GET http://localhost:8080/api/votes/elections/1
+
+###
+
+### Pobierz głosy wyborcy
+GET http://localhost:8080/api/votes/voters/1
+
+###
+
+### Sprawdź czy wyborca głosował w danych wyborach
+GET http://localhost:8080/api/votes/check?voterId=1&electionId=1
+
+###
+
+## 4. Scenariusze testowe
+
+### Scenariusz 1: Próba podwójnego głosowania (powinno się nie udać)
+# Najpierw oddaj głos
+POST http://localhost:8080/api/votes/elections/1
+Content-Type: application/json
+
+{
+  "voterId": 1,
+  "electionOptionId": 1
+}
+
+###
+
+# Następnie spróbuj oddać ponownie (błąd: już głosował)
+POST http://localhost:8080/api/votes/elections/1
+Content-Type: application/json
+
+{
+  "voterId": 1,
+  "electionOptionId": 2
+}
+
+###
+
+### Scenariusz 2: Zablokowany wyborca nie może głosować
+# Zablokuj wyborcę
+PUT http://localhost:8080/api/voters/2/block
+
+###
+
+# Spróbuj oddać głos (błąd: wyborca zablokowany)
+POST http://localhost:8080/api/votes/elections/1
+Content-Type: application/json
+
+{
+  "voterId": 2,
+  "electionOptionId": 1
+}
+
+###
+
+### Scenariusz 3: Głosowanie w nieaktywnych wyborach
+# Dezaktywuj wybory
+PUT http://localhost:8080/api/elections/1/deactivate
+
+###
+
+# Spróbuj oddać głos (błąd: wybory nieaktywne)
+POST http://localhost:8080/api/votes/elections/1
+Content-Type: application/json
+
+{
+  "voterId": 3,
+  "electionOptionId": 1
+}
+
+###
+
+### Scenariusz 4: Duplikat wyborcy (błąd)
+POST http://localhost:8080/api/voters
+Content-Type: application/json
+
+{
+  "pesel": "92010112345",
+  "firstName": "Jan",
+  "lastName": "Kowalski",
+  "email": "jan.kowalski@example.com"
+}
+
+###
+
+## 5. Usuwanie (cleanup)
+
+### Usuń wyborcę
+DELETE http://localhost:8080/api/voters/3
+
+###
+
+### Usuń wybory
+DELETE http://localhost:8080/api/elections/2
+
+###
